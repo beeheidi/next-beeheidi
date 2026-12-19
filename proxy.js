@@ -19,6 +19,16 @@ const intlMiddleware = createMiddleware({
 const proxy = (request) => {
   const { pathname } = request.nextUrl;
 
+  // Activité arrêtée : toutes les pages renvoient vers /merci.
+  // Pour réafficher le site complet, supprimer ce bloc.
+  const locale = pathname.match(/^\/(fr|en)(\/|$)/)?.[1];
+  if (locale) {
+    if (pathname === `/${locale}/merci`) return intlMiddleware(request);
+    // 307 : redirection temporaire, les anciennes adresses restent réutilisables
+    return NextResponse.redirect(new URL(`/${locale}/merci`, request.url), 307);
+  }
+  // Sans préfixe de langue, next-intl l'ajoute, puis le bloc ci-dessus s'applique
+
   // Vérifier si c'est une URL traduite en anglais
   for (const [enSlug, frSlug] of Object.entries(pageMappings)) {
     if (pathname === `/en/${enSlug}`) {
